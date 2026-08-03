@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Nexus Audio — Amplificador Auditivo Pro</title>
+<meta name="description" content="Amplificador auditivo y monitor de audio en tiempo real. 100% local, sin grabación, sin conexión a internet.">
+<meta name="theme-color" content="#0D1012">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0D1012;
+  --panel:#171B1E;
+  --panel-2:#1F2427;
+  --line:#2A3034;
+  --text:#EDEEEC;
+  --text-dim:#9BA3A8;
+  --amber:#E8A33D;
+  --amber-dim:#8A651F;
+  --cyan:#52C7C0;
+  --cyan-dim:#2E6E69;
+  --danger:#E8583D;
+  --safe:#4FAE6B;
+  --radius:18px;
+  --radius-sm:12px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 50% -10%, #1B2124 0%, var(--bg) 55%);
+  color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;
+  overscroll-behavior:none;
+  user-select:none;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.mono{font-family:'JetBrains Mono',monospace;}
+.app{max-width:480px; margin:0 auto; padding:14px 16px calc(24px + env(safe-area-inset-bottom));}
+
+/* HEADER */
+header{display:flex; align-items:center; justify-content:space-between; padding:6px 2px 14px;}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(155deg,var(--panel-2),var(--panel));border:1px solid var(--line); position:relative; overflow:hidden;}
+.brand-mark::after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid var(--amber);border-right-color:transparent;border-bottom-color:transparent;transform:rotate(45deg);}
+.brand-text{display:flex; flex-direction:column; line-height:1.05;}
+.brand-text b{font-size:15px; font-weight:800; letter-spacing:.2px;}
+.brand-text span{font-size:10.5px; color:var(--text-dim); letter-spacing:.6px; text-transform:uppercase;}
+.icon-btn{width:38px;height:38px;border-radius:11px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text-dim);}
+.icon-btn svg{width:18px;height:18px;}
+
+/* STATUS STRIP */
+.status-strip{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--text-dim); padding:0 2px 14px; letter-spacing:.2px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text-dim); transition:.25s;}
+.dot.live{background:var(--safe); box-shadow:0 0 0 4px rgba(79,174,107,.15);}
+.status-strip .sep{opacity:.35;}
+
+/* POWER / VU */
+.power-wrap{display:flex; flex-direction:column; align-items:center; padding:6px 0 20px;}
+.vu{position:relative; width:216px; height:216px;}
+.vu svg{width:100%; height:100%; transform:rotate(-90deg);}
+.vu-track{stroke:var(--line); fill:none; stroke-width:10;}
+.vu-fill{stroke:var(--amber); fill:none; stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .08s linear; filter:drop-shadow(0 0 6px rgba(232,163,61,.35));}
+.power-btn{
+  position:absolute; inset:26px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #21272a, #121618 70%);
+  border:1px solid var(--line);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.02), 0 8px 24px rgba(0,0,0,.4);
+}
+.power-btn.on{border-color:var(--amber-dim); box-shadow:inset 0 0 0 1px rgba(232,163,61,.15), 0 0 30px rgba(232,163,61,.12), 0 8px 24px rgba(0,0,0,.4);}
+.power-btn svg{width:30px;height:30px; color:var(--text-dim); margin-bottom:6px;}
+.power-btn.on svg{color:var(--amber);}
+.power-readout{font-size:26px; font-weight:700; letter-spacing:.5px;}
+.power-sub{font-size:10.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.8px;}
+.power-caption{margin-top:12px; font-size:12.5px; color:var(--text-dim); text-align:center; max-width:260px;}
+
+/* PANEL */
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px 14px 16px; margin-bottom:12px;}
+.panel-title{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+.panel-title h3{font-size:12.5px; margin:0; text-transform:uppercase; letter-spacing:.9px; color:var(--text-dim); font-weight:700;}
+.panel-title .val{font-size:12px; color:var(--amber);}
+
+/* SPECTRUM */
+.spectrum-canvas-wrap{position:relative; border-radius:var(--radius-sm); overflow:hidden; background:#0A0D0E; border:1px solid var(--line);}
+canvas{display:block; width:100%; height:110px;}
+.freq-labels{display:flex; justify-content:space-between; font-size:9px; color:var(--text-dim); padding:6px 4px 0; letter-spacing:.3px;}
+
+/* METERS */
+.meters{display:flex; gap:10px; margin-top:10px;}
+.meter{flex:1; background:#0A0D0E; border:1px solid var(--line); border-radius:10px; padding:8px 10px;}
+.meter .label{font-size:9.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.6px;}
+.meter .value{font-size:17px; font-weight:700; margin-top:2px;}
+.meter-bar{height:5px; border-radius:3px; background:var(--line); margin-top:6px; overflow:hidden;}
+.meter-bar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--amber)); transition:width .06s linear;}
+
+/* SLIDERS */
+.slider-row{margin-bottom:14px;}
+.slider-row:last-child{margin-bottom:2px;}
+.slider-row .row-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
+.slider-row label{font-size:12.5px; font-weight:600; color:var(--text);}
+.slider-row .rval{font-size:12px; color:var(--amber); font-weight:600;}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; width:100%; height:34px; background:transparent; margin:0;
+}
+input[type=range]::-webkit-slider-runnable-track{height:6px; border-radius:4px; background:var(--line);}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none; width:22px; height:22px; border-radius:50%; margin-top:-8px;
+  background:var(--amber); border:3px solid #0D1012; box-shadow:0 2px 8px rgba(0,0,0,.5);
+}
+input[type=range]::-moz-range-track{height:6px; border-radius:4px; background:var(--line);}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--amber); border:3px solid #0D1012;}
+
+/* PRESETS */
+.presets{display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none;}
+.presets::-webkit-scrollbar{display:none;}
+.chip{
+  flex:0 0 auto; padding:9px 14px; border-radius:999px; background:var(--panel-2); border:1px solid var(--line);
+  font-size:12.5px; font-weight:600; color:var(--text-dim); white-space:nowrap;
+}
+.chip.active{background:rgba(232,163,61,.12); border-color:var(--amber-dim); color:var(--amber);}
+
+/* EQ GRID */
+.eq-grid{display:flex; justify-content:space-between; gap:6px; padding:4px 2px 0;}
+.eq-band{display:flex; flex-direction:column; align-items:center; gap:8px; flex:1;}
+.eq-band .eq-val{font-size:10.5px; color:var(--amber); font-weight:600;}
+.eq-slider-vert{position:relative; height:120px; width:34px; display:flex; align-items:center; justify-content:center;}
+.eq-slider-vert input[type=range]{
+  writing-mode:vertical-lr; direction:rtl;
+  width:120px; height:28px; transform:rotate(180deg); translate: 0 0;
+}
+.eq-band .eq-freq{font-size:10px; color:var(--text-dim);}
+
+/* TOGGLES */
+.toggle-list{display:flex; flex-direction:column; gap:2px;}
+.toggle-row{display:flex; align-items:center; justify-content:space-between; padding:10px 2px; border-bottom:1px solid var(--line);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-row .t-label{font-size:13px; font-weight:600;}
+.toggle-row .t-sub{font-size:11px; color:var(--text-dim); margin-top:2px;}
+.switch{-webkit-appearance:none; appearance:none; width:44px; height:26px; border-radius:14px; background:var(--panel-2); border:1px solid var(--line); position:relative; flex:0 0 auto; padding:0; cursor:pointer; font:inherit;}
+.switch::after{content:"";position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:var(--text-dim); transition:.18s;}
+.switch.on{background:rgba(82,199,192,.18); border-color:var(--cyan-dim);}
+.switch.on::after{transform:translateX(18px); background:var(--cyan);}
+
+.switch:focus-visible, .chip:focus-visible, .power-btn:focus-visible, .icon-btn:focus-visible, .section-toggle:focus-visible, .banner-btn:focus-visible{
+  outline:2px solid var(--cyan); outline-offset:2px;
+}
+
+/* BANNER */
+.banner{display:none; align-items:center; gap:10px; background:rgba(232,88,61,.12); border:1px solid rgba(232,88,61,.4); color:#F4A392; padding:10px 12px; border-radius:12px; font-size:12.5px; margin-bottom:12px; line-height:1.4;}
+.banner.show{display:flex;}
+.banner svg{width:18px;height:18px; flex:0 0 auto;}
+.banner-btn{flex:0 0 auto; background:rgba(244,163,146,.15); border:1px solid rgba(244,163,146,.5); color:#F4A392; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:8px; white-space:nowrap;}
+
+.hint{display:flex; gap:8px; align-items:flex-start; background:rgba(82,199,192,.07); border:1px solid rgba(82,199,192,.2); border-radius:12px; padding:10px 12px; font-size:11.5px; color:var(--text-dim); line-height:1.45; margin-bottom:12px;}
+.hint svg{width:15px;height:15px; margin-top:1px; flex:0 0 auto; color:var(--cyan);}
+
+footer{text-align:center; font-size:10.5px; color:var(--text-dim); padding-top:6px; letter-spacing:.2px; opacity:.7;}
+
+.settings-panel{display:none;}
+.settings-panel.open{display:block;}
+
+.section-toggle{display:flex; align-items:center; gap:6px; background:none; border:none; color:var(--text-dim); font-size:11.5px; padding:0; margin:2px 0 10px; font-weight:600;}
+.section-toggle svg{width:13px;height:13px; transition:.2s;}
+.section-toggle.open svg{transform:rotate(180deg);}
+
+/* MODAL */
+.modal-overlay{
+  display:none; position:fixed; inset:0; background:rgba(6,8,9,.72);
+  align-items:flex-end; justify-content:center; z-index:50;
+  padding:0 12px calc(12px + env(safe-area-inset-bottom));
+}
+.modal-overlay.show{display:flex;}
+.modal-card{
+  width:100%; max-width:456px; background:var(--panel); border:1px solid var(--line);
+  border-radius:20px 20px 16px 16px; padding:16px 18px calc(18px + env(safe-area-inset-bottom));
+  animation:modalUp .18s ease-out;
+}
+@keyframes modalUp{from{transform:translateY(16px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+.modal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+.modal-head h3{font-size:16px; margin:0; font-weight:800;}
+.modal-list{list-style:none; margin:0 0 12px; padding:0; display:flex; flex-direction:column; gap:9px;}
+.modal-list li{font-size:13px; color:var(--text); padding-left:18px; position:relative; line-height:1.4;}
+.modal-list li::before{content:"›"; position:absolute; left:0; color:var(--amber); font-weight:700;}
+.modal-note{font-size:12px; color:var(--text-dim); background:rgba(82,199,192,.08); border:1px solid rgba(82,199,192,.2); border-radius:10px; padding:9px 11px; line-height:1.4;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-text">
+        <b>Nexus Audio</b>
+        <span>Amplificador Pro</span>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnInfo" aria-label="Información">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <div class="status-strip">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">En espera</span>
+    <span class="sep">·</span>
+    <span id="sessionTime">00:00</span>
+    <span class="sep">·</span>
+    <span id="headphoneHint">🎧 usa audífonos</span>
+  </div>
+
+  <div class="banner" id="feedbackBanner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+    <span>Posible retroalimentación (efecto Larsen) detectada. Ganancia reducida automáticamente. Usa audífonos para evitar el eco.</span>
+    <button type="button" class="banner-btn" id="restoreGainBtn">Restaurar</button>
+  </div>
+
+  <div class="power-wrap">
+    <div class="vu">
+      <svg viewBox="0 0 216 216">
+        <circle class="vu-track" cx="108" cy="108" r="98"/>
+        <circle class="vu-fill" id="vuFill" cx="108" cy="108" r="98" stroke-dasharray="616" stroke-dashoffset="616"/>
+      </svg>
+      <button class="power-btn" id="powerBtn" aria-label="Encender amplificador">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
+        <div class="power-readout mono" id="gainReadout">1.0×</div>
+        <div class="power-sub" id="powerSub">Toca para iniciar</div>
+      </button>
+    </div>
+    <div class="power-caption">Procesamiento 100% local en tiempo real. El audio nunca se graba ni se envía a ningún servidor.</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">
+      <h3>Espectro en vivo</h3>
+      <span class="val mono" id="peakFreqLabel">—</span>
+    </div>
+    <div class="spectrum-canvas-wrap">
+      <canvas id="specCanvas"></canvas>
+    </div>
+    <div class="freq-labels"><span>20Hz</span><span>100</span><span>500</span><span>2k</span><span>8k</span><span>20k</span></div>
+    <div class="meters">
+      <div class="meter">
+        <div class="label">Entrada</div>
+        <div class="value mono" id="inLevel">−∞ dB</div>
+        <div class="meter-bar"><i id="inBar"></i></div>
+      </div>
+      <div class="meter">
+        <div class="label">Salida</div>
+        <div class="value mono" id="outLevel">−∞ dB</div>
+        <div class="meter-bar"><i id="outBar"></i></div>
+      </div>
+      <div class="meter">
+        <div class="label">Limitador</div>
+        <div class="value mono" id="grLevel">0.0 dB</div>
+        <div class="meter-bar"><i id="grBar" style="background:linear-gradient(90deg,var(--safe),var(--danger))"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><h3>Ganancia maestra</h3><span class="val mono" id="gainVal">+0.0 dB</span></div>
+    <div class="slider-row" style="margin-bottom:2px">
+      <input type="range" id="gainSlider" min="0" max="30" step="0.5" value="0">
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><h3>Perfiles de escucha</h3></div>
+    <div class="presets" id="presetRow"></div>
+  </div>
+
+  <div class="panel">
+    <button class="section-toggle" id="eqToggle">
+      Ecualizador de 5 bandas
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="settings-panel" id="eqPanel">
+      <div class="eq-grid" id="eqGrid"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><h3>Protección y claridad</h3></div>
+    <div class="toggle-list" id="toggleList"></div>
+  </div>
+
+  <div class="hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    <span>Nexus Audio no graba, almacena ni transmite audio. Todo el procesamiento ocurre dentro de este dispositivo mientras la app está abierta.</span>
+  </div>
+
+  <footer>Nexus Audio Pro · EAMR · funciona sin conexión</footer>
+</div>
+
+<div class="modal-overlay" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="infoModalTitle">Nexus Audio Pro</h3>
+      <button type="button" class="icon-btn" id="infoModalClose" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <ul class="modal-list">
+      <li>Amplificación de audio en tiempo real, 100% local</li>
+      <li>Sin grabación ni almacenamiento de audio</li>
+      <li>Sin conexión a servidores</li>
+      <li>Ecualizador de 5 bandas + supresor de ruido + limitador de protección auditiva</li>
+    </ul>
+    <div class="modal-note">🎧 Usa audífonos para evitar retroalimentación acústica (efecto Larsen).</div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- CONFIG ---------- */
+const EQ_BANDS = [
+  {freq:60,   label:'60'},
+  {freq:250,  label:'250'},
+  {freq:1000, label:'1k'},
+  {freq:4000, label:'4k'},
+  {freq:12000,label:'12k'},
+];
+
+const PRESETS = {
+  conversacion: {
+    name:'Conversación', eq:[-2,0,4,5,2], gate:-48, comp:{threshold:-16,ratio:6}, desc:'Realza voces cercanas y reduce graves.'
+  },
+  conferencia: {
+    name:'Sala / Conferencia', eq:[-4,1,6,6,3], gate:-42, comp:{threshold:-14,ratio:8}, desc:'Voz a distancia en salas grandes.'
+  },
+  tv: {
+    name:'TV / Distancia', eq:[-1,2,3,7,4], gate:-50, comp:{threshold:-18,ratio:5}, desc:'Realce de presencia para fuentes lejanas.'
+  },
+  exterior: {
+    name:'Exterior / Viento', eq:[-6,-2,3,4,-2], gate:-36, comp:{threshold:-12,ratio:10}, desc:'Filtra ruido de viento y ambiente.'
+  },
+  estudio: {
+    name:'Estudio · Monitoreo plano', eq:[0,0,0,0,0], gate:-60, comp:{threshold:-6,ratio:2.5}, desc:'Respuesta neutra para análisis y mezcla.'
+  },
+  voz: {
+    name:'Voz / Podcast', eq:[-3,-1,3,4,1], gate:-44, comp:{threshold:-10,ratio:4}, desc:'Cálido y presente para grabación hablada.'
+  },
+};
+
+const GATE_WORKLET_SRC = `
+class GateProcessor extends AudioWorkletProcessor {
+  constructor(options){
+    super();
+    const opts = options.processorOptions || {};
+    this.envelope = 0;
+    this.threshold = opts.threshold ?? -45;
+    this.enabled = opts.enabled ?? true;
+    this.attack = 0.006;
+    this.release = 0.18;
+    this.port.onmessage = (e) => {
+      if (e.data.threshold !== undefined) this.threshold = e.data.threshold;
+      if (e.data.enabled !== undefined) this.enabled = e.data.enabled;
+    };
+  }
+  process(inputs, outputs){
+    const input = inputs[0];
+    const output = outputs[0];
+    if (!input || !input[0] || !output[0]) return true;
+    const inCh = input[0];
+    const outCh = output[0];
+    const sr = sampleRate;
+    const aCoef = Math.exp(-1/(sr*this.attack));
+    const rCoef = Math.exp(-1/(sr*this.release));
+    const thLin = Math.pow(10, this.threshold/20);
+    for (let i=0;i<inCh.length;i++){
+      const s = inCh[i];
+      const rect = Math.abs(s);
+      const coef = rect > this.envelope ? aCoef : rCoef;
+      this.envelope = coef*this.envelope + (1-coef)*rect;
+      let gain = 1;
+      if (this.enabled && thLin > 0){
+        const ratio = this.envelope/thLin;
+        gain = ratio < 1 ? Math.max(0, ratio*ratio) : 1;
+      }
+      outCh[i] = s * gain;
+    }
+    return true;
+  }
+}
+registerProcessor('gate-processor', GateProcessor);
+`;
+
+/* ---------- STATE ---------- */
+const state = {
+  running:false,
+  gainDb:0,
+  eq:[0,0,0,0,0],
+  preset:'conversacion',
+  noiseGate:true,
+  gateThreshold:-48,
+  safeLimiter:true,
+  ceilingDb:-3,
+  sessionStart:null,
+};
+
+/* ---------- DOM ---------- */
+const $ = (id) => document.getElementById(id);
+const powerBtn = $('powerBtn');
+const powerSub = $('powerSub');
+const gainReadout = $('gainReadout');
+const statusDot = $('statusDot');
+const statusText = $('statusText');
+const sessionTimeEl = $('sessionTime');
+const gainSlider = $('gainSlider');
+const gainVal = $('gainVal');
+const vuFill = $('vuFill');
+const specCanvas = $('specCanvas');
+const peakFreqLabel = $('peakFreqLabel');
+const inLevel = $('inLevel');
+const outLevel = $('outLevel');
+const inBar = $('inBar');
+const outBar = $('outBar');
+const grLevel = $('grLevel');
+const grBar = $('grBar');
+const feedbackBanner = $('feedbackBanner');
+const presetRow = $('presetRow');
+const eqGrid = $('eqGrid');
+const eqToggle = $('eqToggle');
+const eqPanel = $('eqPanel');
+const toggleList = $('toggleList');
+
+const VU_CIRC = 2 * Math.PI * 98;
+vuFill.setAttribute('stroke-dasharray', VU_CIRC.toFixed(1));
+
+/* ---------- BUILD PRESET CHIPS ---------- */
+Object.entries(PRESETS).forEach(([key, p]) => {
+  const chip = document.createElement('button');
+  chip.className = 'chip' + (key === state.preset ? ' active' : '');
+  chip.textContent = p.name;
+  chip.dataset.key = key;
+  chip.addEventListener('click', () => applyPreset(key));
+  presetRow.appendChild(chip);
+});
+
+/* ---------- BUILD EQ SLIDERS ---------- */
+EQ_BANDS.forEach((band, i) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'eq-band';
+  wrap.innerHTML = `
+    <div class="eq-val mono" id="eqVal${i}">0</div>
+    <div class="eq-slider-vert">
+      <input type="range" min="-12" max="12" step="1" value="0" id="eqSlider${i}">
+    </div>
+    <div class="eq-freq mono">${band.label}</div>
+  `;
+  eqGrid.appendChild(wrap);
+});
+EQ_BANDS.forEach((band, i) => {
+  const slider = $('eqSlider' + i);
+  slider.addEventListener('input', () => {
+    state.eq[i] = parseFloat(slider.value);
+    $('eqVal' + i).textContent = (state.eq[i] > 0 ? '+' : '') + state.eq[i];
+    setEqBand(i, state.eq[i]);
+    markCustom();
+    saveSettings();
+  });
+});
+
+eqToggle.addEventListener('click', () => {
+  eqPanel.classList.toggle('open');
+  eqToggle.classList.toggle('open');
+});
+
+/* ---------- TOGGLES ---------- */
+const TOGGLES = [
+  {key:'noiseGate', label:'Supresor de ruido de fondo', sub:'Silencia sonidos por debajo del umbral', get:() => state.noiseGate, set:(v) => { state.noiseGate = v; if (gateNode) gateNode.port.postMessage({enabled:v}); }},
+  {key:'safeLimiter', label:'Protección auditiva', sub:'Limita picos de volumen para proteger tus oídos', get:() => state.safeLimiter, set:(v) => { state.safeLimiter = v; updateLimiter(); }},
+];
+TOGGLES.forEach(t => {
+  const row = document.createElement('div');
+  row.className = 'toggle-row';
+  row.innerHTML = `
+    <div><div class="t-label">${t.label}</div><div class="t-sub">${t.sub}</div></div>
+    <button type="button" class="switch ${t.get() ? 'on' : ''}" id="sw_${t.key}" role="switch" aria-checked="${t.get()}" aria-label="${t.label}"></button>
+  `;
+  toggleList.appendChild(row);
+  const sw = row.querySelector('.switch');
+  sw.addEventListener('click', () => {
+    const newVal = !t.get();
+    t.set(newVal);
+    sw.classList.toggle('on', newVal);
+    sw.setAttribute('aria-checked', String(newVal));
+    saveSettings();
+  });
+});
+
+/* ---------- AUDIO ENGINE ---------- */
+let audioCtx = null;
+let mediaStream = null;
+let sourceNode = null;
+let highpassNode = null;
+let eqNodes = [];
+let gateNode = null;
+let compressorNode = null;
+let masterGainNode = null;
+let inAnalyser = null;
+let outAnalyser = null;
+let rafId = null;
+let sessionTimerId = null;
+
+function dbToGain(db){ return Math.pow(10, db/20); }
+function gainToDb(g){ return g <= 0 ? -Infinity : 20*Math.log10(g); }
+
+async function startEngine(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setStatus('error', 'Micrófono no soportado');
+    alert('Este navegador no permite acceder al micrófono desde una página web.\n\nAbre la app con Chrome, Brave o Samsung Internet actualizados, y asegúrate de usar HTTPS.');
+    return;
+  }
+
+  try{
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      audio:{
+        echoCancellation:false,
+        noiseSuppression:false,
+        autoGainControl:false,
+        channelCount:1,
+      }
+    });
+  }catch(err){
+    setStatus('error', 'Micrófono no disponible');
+    powerSub.textContent = 'Permiso denegado';
+    alert('No se pudo acceder al micrófono.\n\nRevisa los permisos de esta app/navegador en Ajustes → Apps → Permisos → Micrófono, y vuelve a intentarlo.');
+    return;
+  }
+
+  try{
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!audioCtx.audioWorklet) throw new Error('audioworklet-unsupported');
+    await audioCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([GATE_WORKLET_SRC], {type:'application/javascript'})));
+  }catch(err){
+    mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null;
+    if (audioCtx){ audioCtx.close(); audioCtx = null; }
+    setStatus('error', 'Función no compatible');
+    powerSub.textContent = 'Toca para iniciar';
+    alert('Tu navegador no admite el procesamiento de audio avanzado (AudioWorklet) que usa esta app.\n\nActualiza Chrome o Samsung Internet a la versión más reciente e inténtalo de nuevo.');
+    return;
+  }
+
+  sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+
+  highpassNode = audioCtx.createBiquadFilter();
+  highpassNode.type = 'highpass';
+  highpassNode.frequency.value = 80;
+  highpassNode.Q.value = 0.7;
+
+  inAnalyser = audioCtx.createAnalyser();
+  inAnalyser.fftSize = 1024;
+  inAnalyser.smoothingTimeConstant = 0.6;
+
+  gateNode = new AudioWorkletNode(audioCtx, 'gate-processor', {
+    processorOptions:{ threshold: state.gateThreshold, enabled: state.noiseGate }
+  });
+
+  eqNodes = EQ_BANDS.map((band, i) => {
+    const f = audioCtx.createBiquadFilter();
+    f.type = i === 0 ? 'lowshelf' : (i === EQ_BANDS.length - 1 ? 'highshelf' : 'peaking');
+    f.frequency.value = band.freq;
+    f.Q.value = 1.0;
+    f.gain.value = state.eq[i];
+    return f;
+  });
+
+  masterGainNode = audioCtx.createGain();
+  masterGainNode.gain.value = dbToGain(state.gainDb);
+
+  compressorNode = audioCtx.createDynamicsCompressor();
+  updateLimiter();
+
+  outAnalyser = audioCtx.createAnalyser();
+  outAnalyser.fftSize = 1024;
+  outAnalyser.smoothingTimeConstant = 0.6;
+
+  const specAnalyser = audioCtx.createAnalyser();
+  specAnalyser.fftSize = 2048;
+  specAnalyser.smoothingTimeConstant = 0.78;
+  window.__specAnalyser = specAnalyser;
+
+  // graph: source -> highpass -> inAnalyser (tap) -> gate -> eq chain -> compressor -> masterGain -> outAnalyser -> spectrum -> destination
+  sourceNode.connect(highpassNode);
+  highpassNode.connect(inAnalyser);
+  highpassNode.connect(gateNode);
+  let node = gateNode;
+  eqNodes.forEach(f => { node.connect(f); node = f; });
+  node.connect(compressorNode);
+  compressorNode.connect(masterGainNode);
+  masterGainNode.connect(outAnalyser);
+  outAnalyser.connect(specAnalyser);
+  specAnalyser.connect(audioCtx.destination);
+
+  state.running = true;
+  state.sessionStart = Date.now();
+  powerBtn.classList.add('on');
+  powerSub.textContent = 'Toca para detener';
+  setStatus('live', 'Amplificando en vivo');
+  startSessionTimer();
+  startVisualLoop();
+}
+
+function stopEngine(){
+  state.running = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  if (sessionTimerId) clearInterval(sessionTimerId);
+  if (mediaStream){ mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+  if (audioCtx){ audioCtx.close(); audioCtx = null; }
+  powerBtn.classList.remove('on');
+  powerSub.textContent = 'Toca para iniciar';
+  vuFill.style.strokeDashoffset = VU_CIRC;
+  inLevel.textContent = '−∞ dB'; outLevel.textContent = '−∞ dB';
+  inBar.style.width = '0%'; outBar.style.width = '0%';
+  grLevel.textContent = '0.0 dB'; grBar.style.width = '0%';
+  peakFreqLabel.textContent = '—';
+  sessionTimeEl.textContent = '00:00';
+  clearTimeout(feedbackBannerTimeout);
+  feedbackBanner.classList.remove('show');
+  preFeedbackGainDb = null;
+  feedbackStreak = 0;
+  feedbackCooldown = 0;
+  clearCanvas();
+  setStatus('idle', 'En espera');
+}
+
+function updateLimiter(){
+  applyCompressorSettings();
+}
+
+// Une el "carácter" del preset (comp.threshold/ratio) con la protección auditiva.
+// Regla de seguridad: cuando "Protección auditiva" está activa, el umbral efectivo
+// nunca puede ser más permisivo que el techo de seguridad (state.ceilingDb) —
+// la seguridad siempre prevalece sobre la personalidad del preset.
+function applyCompressorSettings(){
+  if (!compressorNode) return;
+  const preset = PRESETS[state.preset];
+  const presetThreshold = preset ? preset.comp.threshold : -12;
+  const presetRatio = preset ? preset.comp.ratio : 4;
+
+  if (state.safeLimiter){
+    compressorNode.threshold.value = Math.min(presetThreshold, state.ceilingDb);
+    compressorNode.ratio.value = Math.max(presetRatio, 12);
+    compressorNode.knee.value = 2;
+    compressorNode.attack.value = 0.002;
+    compressorNode.release.value = 0.12;
+  } else {
+    compressorNode.threshold.value = presetThreshold;
+    compressorNode.ratio.value = presetRatio;
+    compressorNode.knee.value = 6;
+    compressorNode.attack.value = 0.01;
+    compressorNode.release.value = 0.2;
+  }
+}
+
+function setEqBand(i, db){
+  if (eqNodes[i]) eqNodes[i].gain.value = db;
+}
+
+function setStatus(kind, text){
+  statusText.textContent = text;
+  statusDot.classList.toggle('live', kind === 'live');
+}
+
+function startSessionTimer(){
+  sessionTimerId = setInterval(() => {
+    const secs = Math.floor((Date.now() - state.sessionStart) / 1000);
+    const m = String(Math.floor(secs/60)).padStart(2,'0');
+    const s = String(secs%60).padStart(2,'0');
+    sessionTimeEl.textContent = `${m}:${s}`;
+    if (secs > 0 && secs % 3600 === 0){
+      setStatus('live', 'Considera una pausa auditiva');
+      setTimeout(() => { if (state.running) setStatus('live', 'Amplificando en vivo'); }, 8000);
+    }
+  }, 1000);
+}
+
+/* ---------- VISUALIZER + METERING + FEEDBACK GUARD ---------- */
+let feedbackStreak = 0;
+let feedbackCooldown = 0;
+let preFeedbackGainDb = null;
+let feedbackBannerTimeout = null;
+const restoreGainBtn = $('restoreGainBtn');
+
+restoreGainBtn.addEventListener('click', () => {
+  if (preFeedbackGainDb !== null){
+    state.gainDb = preFeedbackGainDb;
+    gainSlider.value = state.gainDb;
+    updateGainLabel();
+    if (masterGainNode && audioCtx) masterGainNode.gain.setTargetAtTime(dbToGain(state.gainDb), audioCtx.currentTime, 0.05);
+    saveSettings();
+    preFeedbackGainDb = null;
+  }
+  clearTimeout(feedbackBannerTimeout);
+  feedbackBanner.classList.remove('show');
+  feedbackCooldown = 300; // ~5s a 60fps: evita que se dispare de nuevo de inmediato
+});
+
+function startVisualLoop(){
+  const ctx = specCanvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function resize(){
+    const rect = specCanvas.getBoundingClientRect();
+    specCanvas.width = rect.width * dpr;
+    specCanvas.height = rect.height * dpr;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const specAnalyser = window.__specAnalyser;
+  const freqData = new Uint8Array(specAnalyser.frequencyBinCount);
+  const inTimeData = new Uint8Array(inAnalyser.fftSize);
+  const outTimeData = new Uint8Array(outAnalyser.fftSize);
+
+  function rms(data){
+    let sum = 0;
+    for (let i=0;i<data.length;i++){
+      const v = (data[i]-128)/128;
+      sum += v*v;
+    }
+    return Math.sqrt(sum/data.length);
+  }
+
+  function loop(){
+    if (!state.running) return;
+    specAnalyser.getByteFrequencyData(freqData);
+    inAnalyser.getByteTimeDomainData(inTimeData);
+    outAnalyser.getByteTimeDomainData(outTimeData);
+
+    drawSpectrum(ctx, freqData, dpr);
+
+    const inDb = gainToDb(rms(inTimeData));
+    const outDb = gainToDb(rms(outTimeData));
+    inLevel.textContent = isFinite(inDb) ? inDb.toFixed(1)+' dB' : '−∞ dB';
+    outLevel.textContent = isFinite(outDb) ? outDb.toFixed(1)+' dB' : '−∞ dB';
+    inBar.style.width = Math.max(0, Math.min(100, (inDb+60)*1.6)) + '%';
+    outBar.style.width = Math.max(0, Math.min(100, (outDb+60)*1.6)) + '%';
+
+    const vuPct = Math.max(0, Math.min(1, (outDb+50)/50));
+    vuFill.style.strokeDashoffset = (VU_CIRC * (1 - vuPct)).toFixed(1);
+
+    if (compressorNode && typeof compressorNode.reduction === 'number'){
+      const gr = compressorNode.reduction; // valor negativo en dB, 0 = sin reducción
+      grLevel.textContent = gr.toFixed(1) + ' dB';
+      grBar.style.width = Math.max(0, Math.min(100, Math.abs(gr) * 5)) + '%';
+    }
+
+    let maxV = 0, maxI = 0;
+    for (let i=0;i<freqData.length;i++){ if (freqData[i] > maxV){ maxV = freqData[i]; maxI = i; } }
+    if (maxV > 40){
+      const freq = maxI * audioCtx.sampleRate / (specAnalyser.fftSize);
+      peakFreqLabel.textContent = freq >= 1000 ? (freq/1000).toFixed(2)+' kHz' : Math.round(freq)+' Hz';
+    }
+
+    checkFeedback(freqData, maxV, maxI);
+
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
+function drawSpectrum(ctx, data, dpr){
+  const w = specCanvas.width, h = specCanvas.height;
+  ctx.clearRect(0,0,w,h);
+  const bars = 56;
+  const step = Math.floor(data.length / bars);
+  const barW = w / bars;
+  for (let i=0;i<bars;i++){
+    let sum = 0;
+    for (let j=0;j<step;j++) sum += data[i*step+j] || 0;
+    const v = sum/step;
+    const bh = (v/255) * h * 0.92;
+    const grad = ctx.createLinearGradient(0, h-bh, 0, h);
+    grad.addColorStop(0, '#E8A33D');
+    grad.addColorStop(1, '#52C7C0');
+    ctx.fillStyle = grad;
+    ctx.fillRect(i*barW + barW*0.18, h-bh, barW*0.64, bh);
+  }
+}
+
+function clearCanvas(){
+  const ctx = specCanvas.getContext('2d');
+  ctx.clearRect(0,0,specCanvas.width, specCanvas.height);
+}
+
+function checkFeedback(freqData, maxV, maxI){
+  const total = freqData.reduce((a,b)=>a+b,0) || 1;
+  const dominance = maxV / (total/freqData.length);
+  const narrow = dominance > 9 && maxV > 190;
+
+  if (feedbackCooldown > 0){ feedbackCooldown--; return; }
+
+  if (narrow){
+    feedbackStreak++;
+    if (feedbackStreak > 12){
+      preFeedbackGainDb = state.gainDb;
+      state.gainDb = Math.max(0, state.gainDb - 8);
+      gainSlider.value = state.gainDb;
+      if (masterGainNode) masterGainNode.gain.setTargetAtTime(dbToGain(state.gainDb), audioCtx.currentTime, 0.05);
+      updateGainLabel();
+      saveSettings();
+      feedbackBanner.classList.add('show');
+      feedbackStreak = 0;
+      feedbackCooldown = 300; // ~5s a 60fps, alineado con la duración visible del banner
+      clearTimeout(feedbackBannerTimeout);
+      feedbackBannerTimeout = setTimeout(() => feedbackBanner.classList.remove('show'), 7000);
+    }
+  } else {
+    feedbackStreak = Math.max(0, feedbackStreak - 1);
+  }
+}
+
+/* ---------- CONTROLS ---------- */
+powerBtn.addEventListener('click', () => {
+  if (!state.running) startEngine(); else stopEngine();
+});
+
+gainSlider.addEventListener('input', () => {
+  state.gainDb = parseFloat(gainSlider.value);
+  updateGainLabel();
+  if (masterGainNode) masterGainNode.gain.setTargetAtTime(dbToGain(state.gainDb), audioCtx.currentTime, 0.02);
+  saveSettings();
+});
+
+function updateGainLabel(){
+  gainVal.textContent = (state.gainDb >= 0 ? '+' : '') + state.gainDb.toFixed(1) + ' dB';
+  gainReadout.textContent = dbToGain(state.gainDb).toFixed(1) + '×';
+}
+
+function applyPreset(key){
+  const p = PRESETS[key];
+  if (!p) return;
+  state.preset = key;
+  state.eq = [...p.eq];
+  state.gateThreshold = p.gate;
+  EQ_BANDS.forEach((b, i) => {
+    $('eqSlider'+i).value = state.eq[i];
+    $('eqVal'+i).textContent = (state.eq[i] > 0 ? '+' : '') + state.eq[i];
+    setEqBand(i, state.eq[i]);
+  });
+  if (gateNode) gateNode.port.postMessage({threshold: state.gateThreshold});
+  applyCompressorSettings();
+  [...presetRow.children].forEach(c => c.classList.toggle('active', c.dataset.key === key));
+  saveSettings();
+}
+
+function markCustom(){
+  [...presetRow.children].forEach(c => c.classList.remove('active'));
+}
+
+/* ---------- PERSISTENCE ---------- */
+function saveSettings(){
+  try{
+    localStorage.setItem('nexusaudio_settings', JSON.stringify({
+      gainDb: state.gainDb, eq: state.eq, preset: state.preset,
+      noiseGate: state.noiseGate, safeLimiter: state.safeLimiter,
+    }));
+  }catch(e){}
+}
+
+function loadSettings(){
+  try{
+    const raw = localStorage.getItem('nexusaudio_settings');
+    if (!raw) { applyPreset('conversacion'); return; }
+    const s = JSON.parse(raw);
+    if (s.preset && PRESETS[s.preset]) applyPreset(s.preset);
+    if (Array.isArray(s.eq)) { s.eq.forEach((v,i) => { state.eq[i]=v; $('eqSlider'+i).value=v; $('eqVal'+i).textContent=(v>0?'+':'')+v; }); }
+    if (typeof s.gainDb === 'number'){ state.gainDb = s.gainDb; gainSlider.value = s.gainDb; }
+    if (typeof s.noiseGate === 'boolean'){ state.noiseGate = s.noiseGate; $('sw_noiseGate').classList.toggle('on', s.noiseGate); }
+    if (typeof s.safeLimiter === 'boolean'){ state.safeLimiter = s.safeLimiter; $('sw_safeLimiter').classList.toggle('on', s.safeLimiter); }
+    updateGainLabel();
+  }catch(e){ applyPreset('conversacion'); }
+}
+
+loadSettings();
+updateGainLabel();
+
+const infoModal = $('infoModal');
+$('btnInfo').addEventListener('click', () => infoModal.classList.add('show'));
+$('infoModalClose').addEventListener('click', () => infoModal.classList.remove('show'));
+infoModal.addEventListener('click', (e) => { if (e.target === infoModal) infoModal.classList.remove('show'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && infoModal.classList.contains('show')) infoModal.classList.remove('show'); });
+
+/* ---------- PWA / SERVICE WORKER ---------- */
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+window.addEventListener('beforeunload', () => { if (state.running) stopEngine(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && audioCtx && audioCtx.state === 'running'){
+    // keep running in background is fine for accessibility use; no action needed
+  }
+});
+
+})();
+</script>
+</body>
+</html>
