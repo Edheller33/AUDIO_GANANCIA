@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Nexus Audio — Amplificador Auditivo Pro</title>
+<title>Prometheus Audio   Amplificador Auditivo Pro</title>
 <meta name="description" content="Amplificador auditivo y monitor de audio en tiempo real. 100% local, sin grabación, sin conexión a internet.">
 <meta name="theme-color" content="#0D1012">
 <meta name="color-scheme" content="dark">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Nexus Audio">
+<meta name="apple-mobile-web-app-title" content= "Prometheus  Audio">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
     <div class="brand">
       <div class="brand-mark"></div>
       <div class="brand-text">
-        <b>Nexus Audio</b>
+        <b>Prometheus Audio</b>
         <span>Amplificador Pro</span>
       </div>
     </div>
@@ -44,15 +44,15 @@
   <div class="status-strip">
     <span class="dot" id="statusDot"></span>
     <span id="statusText" aria-live="polite" aria-atomic="true">En espera</span>
-    <span class="sep">·</span>
+    <span class="sep"></span>
     <span id="sessionTime">00:00</span>
     <span class="sep">·</span>
-    <span id="headphoneHint">🎧 usa audífonos</span>
+    <span id="headphoneHint">🎧 usa audifonos</span>
   </div>
 
   <div class="banner" id="feedbackBanner" role="alert">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
-    <span>Posible retroalimentación (efecto Larsen) detectada. Ganancia reducida automáticamente. Usa audífonos para evitar el eco.</span>
+    <span>Posible retroalimentacion (efecto Larsen) detectada. Ganancia reducida automáticamente. Usa audífonos para evitar el eco.</span>
   </div>
 
   <div class="power-wrap">
@@ -67,7 +67,7 @@
         <div class="power-sub" id="powerSub">Toca para iniciar</div>
       </button>
     </div>
-    <div class="power-caption">Procesamiento 100% local en tiempo real. El audio nunca se graba ni se envía a ningún servidor.</div>
+    <div class="power-caption">Procesamiento 100% local en tiempo real. El audio nunca se graba ni se envia a ningun servidor.</div>
   </div>
 
   <div class="panel">
@@ -82,12 +82,12 @@
     <div class="meters">
       <div class="meter">
         <div class="label">Entrada</div>
-        <div class="value mono" id="inLevel">−∞ dB</div>
+        <div class="value mono" id="inLevel"> dB</div>
         <div class="meter-bar"><i id="inBar"></i></div>
       </div>
       <div class="meter">
         <div class="label">Salida</div>
-        <div class="value mono" id="outLevel">−∞ dB</div>
+        <div class="value mono" id="outLevel"> dB</div>
         <div class="meter-bar"><i id="outBar"></i></div>
       </div>
     </div>
@@ -116,18 +116,25 @@
   </div>
 
   <div class="panel">
-    <div class="panel-title"><h3>Protección y claridad</h3></div>
+    <div class="panel-title"><h3>Proteccion y claridad</h3></div>
     <div class="toggle-list" id="toggleList"></div>
   </div>
 
   <div class="hint">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-    <span>Nexus Audio no graba, almacena ni transmite audio. Todo el procesamiento ocurre dentro de este dispositivo mientras la app está abierta.</span>
+    <span>Prometheus Audio no graba, almacena ni transmite audio. Todo el procesamiento ocurre dentro de este dispositivo mientras la app está abierta.</span>
   </div>
 
-  <footer>Nexus Audio Pro · EAMR · funciona sin conexión</footer>
+  
+ <footer class="app-footer">
+    <span>Prometheus Audio</span>
+    <span class="separator">&bull;</span>
+    <span>EAMR</span>
+    <span class="separator">&bull;</span>
+    <span>Funciona sin conexión</span>
+</footer>
 </div>
 
 <script src="app.js"></script>
-</body>
+</body>·
 </html>
